@@ -28,6 +28,8 @@ export function createKart(driver, slot, skill) {
     drifting: false,
     offTrack: false,
     place: 1,
+    /** Next checkpoint gate the kart must pass; a lap only counts once all are passed. */
+    nextGate: 0,
     useItemTimer: 0,
   };
 }
@@ -51,6 +53,10 @@ export function stepKart(kart, drive, dt, track) {
     kart.angle += 9 * dt;
     kart.x += Math.cos(kart.angle) * kart.speed * dt;
     kart.y += Math.sin(kart.angle) * kart.speed * dt;
+    // A spin still moves the kart, so its track position stays current.
+    const near = track.nearest(kart.x, kart.y, kart.sample);
+    kart.sample = near.index;
+    kart.offTrack = near.dist > TRACK.halfWidth + 12;
     return;
   }
   const top = kart.topSpeed * (kart.offTrack ? KART.offTrackFactor : 1) + (kart.boost > 0 ? KART.boostSpeed : 0);

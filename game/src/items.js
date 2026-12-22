@@ -10,7 +10,7 @@ export function createItems(track, random) {
   const shells = [];
   const oils = [];
   for (let i = 0; i < 8; i += 1) shells.push({ active: false, x: 0, y: 0, angle: 0, life: 0, owner: null });
-  for (let i = 0; i < 8; i += 1) oils.push({ active: false, x: 0, y: 0 });
+  for (let i = 0; i < 8; i += 1) oils.push({ active: false, x: 0, y: 0, owner: null });
 
   function rollItem() {
     const roll = random();
@@ -44,6 +44,9 @@ export function createItems(track, random) {
         }
         shell.x += Math.cos(shell.angle) * KART.shellSpeed * dt;
         shell.y += Math.sin(shell.angle) * KART.shellSpeed * dt;
+        // A shell that leaves the asphalt fizzles: it cannot cross the infield and
+        // spin a kart on another straight.
+        if (!track.onTrack(shell.x, shell.y, 0)) shell.active = false;
       }
     },
     /** A kart on a live box takes an item; returns the item or null. */
@@ -77,6 +80,7 @@ export function createItems(track, random) {
       const oil = oils.find((o) => !o.active);
       if (!oil) return false;
       oil.active = true;
+      oil.owner = kart;
       oil.x = kart.x - Math.cos(kart.angle) * 30;
       oil.y = kart.y - Math.sin(kart.angle) * 30;
       kart.item = null;

@@ -39,8 +39,9 @@ export function stageShot(name, world) {
     return { screen: SCREEN_TITLE, best: 0 };
   }
   if (name === 'play') {
-    // Mid-race: lap 2, paced so the pack stays in the frame, item boxes on the track.
-    simulate(world, 40, 0.8);
+    // Mid-race: lap 2, paced so a rival rides right beside the player and an item
+    // box sits just ahead on the track.
+    simulate(world, 40, 0.7);
     return { screen: SCREEN_PLAY, best: 0 };
   }
   // The finish: the autopilot races all 3 laps to the line, results screen on top.

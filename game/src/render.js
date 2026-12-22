@@ -172,17 +172,18 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawKart(kart) {
+  function drawKart(kart, elapsed) {
     ctx.save();
     ctx.translate(kart.x, kart.y);
     if (kart.spin > 0) ctx.rotate(kart.angle + (KART.spinSeconds - kart.spin) * 14);
     else ctx.rotate(kart.angle);
-    // Boost flames.
+    // Boost flames, flickering on a fixed rhythm so staged shots are reproducible.
     if (kart.boost > 0) {
+      const flick = 30 + 8 * Math.sin(elapsed * 31 + kart.x * 0.05);
       ctx.fillStyle = '#ff9d00';
       ctx.beginPath();
       ctx.moveTo(-20, -10);
-      ctx.lineTo(-34 - Math.random() * 10, 0);
+      ctx.lineTo(-20 - flick, 0);
       ctx.lineTo(-20, 10);
       ctx.closePath();
       ctx.fill();
@@ -380,7 +381,7 @@ export function createRenderer(canvas) {
       ctx.clearRect(0, 0, VIEW.width, VIEW.height);
       ctx.translate(-camX, -camY);
       drawTrack(track, state);
-      for (const kart of [...state.karts].sort((a, b) => (a.player ? 1 : 0) - (b.player ? 1 : 0))) drawKart(kart);
+      for (const kart of [...state.karts].sort((a, b) => (a.player ? 1 : 0) - (b.player ? 1 : 0))) drawKart(kart, state.elapsed);
       drawShells(state);
       ctx.restore();
 
@@ -396,11 +397,10 @@ export function createRenderer(canvas) {
         overlay('PAUSED', ['Press P or Enter to keep racing', 'M to mute the sound']);
       } else if (screen === SCREEN_OVER) {
         const order = [...state.karts].sort((a, b) => a.place - b.place);
-        const lines = order.slice(0, 4).map((k) => `${ordinal(k.place)}  ${k.name}   ${k.finished ? fmtTime(k.finishTime) : `Lap ${k.lap}/3`}`);
+        const lines = order.map((k) => `${ordinal(k.place)}  ${k.name}   ${k.finished ? fmtTime(k.finishTime) : `Lap ${k.lap}/3`}`);
         lines.push('');
         lines.push(`Your time: ${fmtTime(p.finishTime)}   Best lap: ${fmtTime(p.bestLap)}`);
         if (best > 0) lines.push(`Best race: ${fmtTime(best)}`);
-        lines.push('');
         lines.push('Press Enter to race again');
         overlay(p.place === 1 ? 'YOU WIN!' : `FINISHED ${ordinal(p.place).toUpperCase()}`, lines, p.place === 1 ? PALETTE.gold : PALETTE.text);
       }
